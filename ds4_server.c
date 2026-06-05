@@ -11092,9 +11092,12 @@ static void append_model_json_values(buf *b, const char *id, const char *name,
 }
 
 static void append_model_json(buf *b, const server *s, const char *id) {
+    const char *name = strcmp(id, "deepseek-v4-flash") == 0
+                           ? "DeepSeek V4 Flash"
+                           : "DeepSeek V4 Pro";
     append_model_json_values(b,
                              id,
-                             ds4_engine_model_name(s->engine),
+                             name,
                              ds4_session_ctx(s->session),
                              s->default_tokens);
 }
@@ -11111,9 +11114,7 @@ static bool send_model(server *s, int fd, const char *id) {
 static bool send_models(server *s, int fd) {
     buf b = {0};
     buf_puts(&b, "{\"object\":\"list\",\"data\":[");
-    append_model_json(&b, s, "deepseek-v4-flash");
-    buf_putc(&b, ',');
-    append_model_json(&b, s, "deepseek-v4-pro");
+    append_model_json(&b, s, server_model_id_from_engine(s->engine));
     buf_puts(&b, "]}\n");
     bool ok = http_response(fd, s->enable_cors, 200, "application/json", b.ptr);
     buf_free(&b);
